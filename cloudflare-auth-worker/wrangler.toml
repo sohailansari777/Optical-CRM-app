@@ -1,0 +1,28 @@
+name = "optimanager-auth-worker"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Optional: Set your Google OAuth 2.0 Web Client ID (free via Google Cloud Console)
+GOOGLE_CLIENT_ID = "787422396301-ols9rjbnsfglj8fmjcs2vh7nku0pgcmk.apps.googleusercontent.com"
+# Optional: Set your Node.js Backend URL (e.g. via Cloudflare Tunnel: https://api.yourdomain.com)
+# When set, the Worker verifies Cloudflare Turnstile at the edge and proxies requests with
+# X-Cloudflare-Worker-Secret so MongoDB + Gmail SMTP stay synced.
+# When empty, the Worker handles Auth directly using Cloudflare D1!
+BACKEND_API_URL = ""
+CORS_ORIGINS = "*"
+ACCESS_TOKEN_MINUTES = "15"
+REFRESH_TOKEN_DAYS = "7"
+
+# Optional Cloudflare D1 database binding (free tier: 5 GB storage, 5M reads/day)
+# Run: npx wrangler d1 create optimanager_auth_db
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "optimanager_auth_db"
+# database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Secrets (set via `npx wrangler secret put <NAME>`):
+# - JWT_ACCESS_SECRET (min 32 chars)
+# - TURNSTILE_SECRET_KEY (from Cloudflare Turnstile dashboard)
+# - CLOUDFLARE_WORKER_SHARED_SECRET (must match backend .env if BACKEND_API_URL is used)
+# - GOOGLE_CLIENT_SECRET (optional, for OAuth code exchange)

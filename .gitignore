@@ -1,0 +1,31 @@
+# Backend
+backend/.env
+backend/.env*.local
+backend/node_modules/
+backend/coverage/
+backend/logs/
+
+# Flutter / Dart
+optical_shop/.dart_tool/
+optical_shop/.flutter-plugins
+optical_shop/.flutter-plugins-dependencies
+optical_shop/.packages
+optical_shop/build/
+optical_shop/.pub-cache/
+optical_shop/.pub/
+
+# Secrets & Service Accounts
+backend/secrets/
+secrets/
+*-firebase-adminsdk-*.json
+*firebase-service-account*.json
+client_secret*.json
+backend/.env.production
+*.pem
+*.key
+backend/data/
+
+# System
+.DS_Store
+Thumbs.db
+

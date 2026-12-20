@@ -1,0 +1,16 @@
+{
+  "name": "optimanager-cloudflare-auth-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free Cloudflare Workers + Turnstile + D1 + Google OAuth + Email/Password + Forgot Password Edge Auth Service for OptiManager",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "d1:migrate:local": "wrangler d1 migrations apply optimanager_auth_db --local",
+    "d1:migrate:remote": "wrangler d1 migrations apply optimanager_auth_db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}

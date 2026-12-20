@@ -1,0 +1,15 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+!.env.example
+!.env.production.example
+secrets
+coverage
+logs
+tests
+data
+*.log
+.git
+.DS_Store
+Thumbs.db

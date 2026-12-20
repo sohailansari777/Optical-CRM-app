@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OptiManager API Console & Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(18, 24, 38, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --accent: #06b6d4;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --code-bg: #030712;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 30px 20px;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+    
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: white;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+    }
+
+    .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .brand p { font-size: 13px; color: var(--text-muted); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--success);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px 18px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn:hover { background: linear-gradient(135deg, var(--primary-hover), var(--primary)); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .console-output {
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: #38bdf8;
+      max-height: 250px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .metrics-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .metric-val { font-size: 22px; font-weight: 700; color: #fff; }
+    .metric-lbl { font-size: 12px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo-badge">OM</div>
+        <div>
+          <h1>OptiManager Backend Console</h1>
+          <p>Single-Tenant Commercial Optical Shop Architecture</p>
+        </div>
+      </div>
+      <div id="liveStatus" class="status-pill">
+        <div class="status-dot"></div>
+        <span>Checking Server...</span>
+      </div>
+    </header>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div id="metricDb" class="metric-val" style="color: var(--success);">Checking...</div>
+        <div class="metric-lbl">MongoDB Database</div>
+      </div>
+      <div class="metric-card">
+        <div id="metricSetup" class="metric-val" style="color: var(--accent);">Checking...</div>
+        <div class="metric-lbl">Installation State</div>
+      </div>
+      <div class="metric-card">
+        <div id="metricUptime" class="metric-val">0s</div>
+        <div class="metric-lbl">Server Uptime</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- 1. Owner Setup Card -->
+      <div class="card">
+        <div class="card-title">🚀 First-Owner Setup</div>
+        <div class="card-desc">Bootstrap initial optical shop and primary owner account.</div>
+        
+        <div class="form-group">
+          <label>Setup Secret</label>
+          <input type="password" id="setupSecret" value="8d3590a2ed5876221bcec678ee34d31a1fc557adccfa188a1a5ca05ec13ea120">
+        </div>
+        <div class="form-group">
+          <label>Shop Name</label>
+          <input type="text" id="shopName" value="Vision Care Optics">
+        </div>
+        <div class="form-group">
+          <label>Shop Phone</label>
+          <input type="text" id="shopPhone" value="+15551234567">
+        </div>
+        <div class="form-group">
+          <label>Owner Name</label>
+          <input type="text" id="ownerName" value="Dr. Sarah Connor">
+        </div>
+        <div class="form-group">
+          <label>Owner Email</label>
+          <input type="email" id="ownerEmail" value="owner@visioncare.com">
+        </div>
+        <div class="form-group">
+          <label>Password (Min 8 chars, Upper, Lower, Number)</label>
+          <input type="password" id="ownerPassword" value="Password123!">
+        </div>
+        <button class="btn" onclick="executeSetup()">Initialize Shop</button>
+      </div>
+
+      <!-- 2. Authentication Card -->
+      <div class="card">
+        <div class="card-title">🔐 Authentication & JWT Login</div>
+        <div class="card-desc">Login with owner or staff credentials to receive JWT & refresh token.</div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" value="owner@visioncare.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" value="Password123!">
+        </div>
+        <button class="btn" style="margin-bottom: 12px;" onclick="executeLogin()">Log In</button>
+
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-secondary" onclick="fetchProfile()">GET /me</button>
+          <button class="btn btn-secondary" onclick="executeRefresh()">Refresh Token</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live JSON Console -->
+    <div class="card">
+      <div class="card-title" style="justify-content: space-between;">
+        <span>📟 API Response Terminal</span>
+        <button class="btn btn-secondary" style="width: auto; padding: 4px 12px; font-size: 12px;" onclick="clearConsole()">Clear</button>
+      </div>
+      <div class="card-desc">Live JSON output from OptiManager backend endpoints.</div>
+      <pre id="consoleOutput" class="console-output">// Ready. Responses will appear here...</pre>
+    </div>
+  </div>
+
+  <script>
+    let activeAccessToken = '';
+    let activeRefreshToken = '';
+
+    const logToConsole = (data) => {
+      const output = document.getElementById('consoleOutput');
+      output.innerText = typeof data === 'object' ? JSON.stringify(data, null, 2) : String(data);
+    };
+
+    const clearConsole = () => {
+      document.getElementById('consoleOutput').innerText = '// Cleared.';
+    };
+
+    const updateStatus = async () => {
+      try {
+        const res = await fetch('/api/v1/ready');
+        const readyData = await res.json();
+        
+        const statusEl = document.getElementById('liveStatus');
+        const dbEl = document.getElementById('metricDb');
+        
+        if (res.ok && readyData.data?.status === 'READY') {
+          statusEl.innerHTML = '<div class="status-dot"></div><span>API & Database Online</span>';
+          statusEl.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+          dbEl.innerText = 'Connected';
+          dbEl.style.color = 'var(--success)';
+        } else {
+          statusEl.innerHTML = '<div class="status-dot" style="background: var(--danger)"></div><span>Database Disconnected</span>';
+          statusEl.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+          dbEl.innerText = 'Disconnected';
+          dbEl.style.color = 'var(--danger)';
+        }
+
+        // Check setup status
+        const setupRes = await fetch('/api/v1/setup/status');
+        const setupData = await setupRes.json();
+        const setupEl = document.getElementById('metricSetup');
+        if (setupData.data?.isInitialized) {
+          setupEl.innerText = 'Initialized';
+          setupEl.style.color = 'var(--success)';
+        } else {
+          setupEl.innerText = 'Pending Setup';
+          setupEl.style.color = 'var(--warning)';
+        }
+
+        // Health uptime
+        const healthRes = await fetch('/api/v1/health');
+        const healthData = await healthRes.json();
+        document.getElementById('metricUptime').innerText = `${healthData.data?.uptime || 0}s`;
+      } catch (err) {
+        document.getElementById('liveStatus').innerHTML = '<div class="status-dot" style="background: var(--danger)"></div><span>Server Offline</span>';
+      }
+    };
+
+    const executeSetup = async () => {
+      const payload = {
+        setupSecret: document.getElementById('setupSecret').value,
+        shop: {
+          name: document.getElementById('shopName').value,
+          phone: document.getElementById('shopPhone').value,
+          currency: 'USD',
+          timezone: 'UTC'
+        },
+        owner: {
+          name: document.getElementById('ownerName').value,
+          email: document.getElementById('ownerEmail').value,
+          password: document.getElementById('ownerPassword').value
+        }
+      };
+
+      try {
+        const res = await fetch('/api/v1/setup/owner', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        logToConsole(data);
+        updateStatus();
+      } catch (err) {
+        logToConsole({ error: err.message });
+      }
+    };
+
+    const executeLogin = async () => {
+      const payload = {
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+      };
+
+      try {
+        const res = await fetch('/api/v1/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success && data.data) {
+          activeAccessToken = data.data.accessToken;
+          activeRefreshToken = data.data.refreshToken;
+        }
+        logToConsole(data);
+      } catch (err) {
+        logToConsole({ error: err.message });
+      }
+    };
+
+    const fetchProfile = async () => {
+      if (!activeAccessToken) {
+        alert('Please log in first to obtain an Access Token.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/v1/auth/me', {
+          headers: { 'Authorization': `Bearer ${activeAccessToken}` }
+        });
+        const data = await res.json();
+        logToConsole(data);
+      } catch (err) {
+        logToConsole({ error: err.message });
+      }
+    };
+
+    const executeRefresh = async () => {
+      if (!activeRefreshToken) {
+        alert('Please log in first to obtain a Refresh Token.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/v1/auth/refresh', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refreshToken: activeRefreshToken })
+        });
+        const data = await res.json();
+        if (data.success && data.data) {
+          activeAccessToken = data.data.accessToken;
+          activeRefreshToken = data.data.refreshToken;
+        }
+        logToConsole(data);
+      } catch (err) {
+        logToConsole({ error: err.message });
+      }
+    };
+
+    updateStatus();
+    setInterval(updateStatus, 5000);
+  </script>
+</body>
+</html>
