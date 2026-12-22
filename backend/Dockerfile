@@ -9,6 +9,9 @@ RUN npm ci --omit=dev
 # Application source code
 COPY . .
 
+# Ensure upload directory exists and is writable by non-root node user
+RUN mkdir -p src/public/uploads/logos && chown -R node:node src/public/uploads
+
 # Expose HTTP port
 EXPOSE 5000
 

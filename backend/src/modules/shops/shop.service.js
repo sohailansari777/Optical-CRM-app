@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import env from '../../config/env.js';
 import { Shop } from './shop.model.js';
 import { AppError } from '../../utils/app-error.js';
 
@@ -127,14 +128,26 @@ export class ShopService {
     const shop = await this.getShopById(shopId);
     await this._deleteOldLogoFile(shop);
 
-    this._ensureUploadDirExists();
-    const fileName = `logo-${shopId}-${Date.now()}${ext}`;
-    const filePath = path.join(UPLOADS_DIR, fileName);
+    // In cloud production (e.g. Render ephemeral disk), persist validated data URI directly in MongoDB
+    if (env.NODE_ENV === 'production') {
+      const logoUrl = `data:${normalizedMime};base64,${buffer.toString('base64')}`;
+      return this.updateShop(shopId, { logoUrl });
+    }
 
-    await fs.promises.writeFile(filePath, buffer);
+    try {
+      this._ensureUploadDirExists();
+      const fileName = `logo-${shopId}-${Date.now()}${ext}`;
+      const filePath = path.join(UPLOADS_DIR, fileName);
 
-    const logoUrl = `/uploads/logos/${fileName}`;
-    return this.updateShop(shopId, { logoUrl });
+      await fs.promises.writeFile(filePath, buffer);
+
+      const logoUrl = `/uploads/logos/${fileName}`;
+      return this.updateShop(shopId, { logoUrl });
+    } catch (_) {
+      // Fallback to MongoDB data URI if disk is read-only / non-writable
+      const logoUrl = `data:${normalizedMime};base64,${buffer.toString('base64')}`;
+      return this.updateShop(shopId, { logoUrl });
+    }
   }
 
   /**
