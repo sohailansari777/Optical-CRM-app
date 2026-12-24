@@ -42,7 +42,7 @@ flutter run -d chrome `
 
 ---
 
-## Production Web Build (Cloudflare Pages)
+## Production Web Build (Cloudflare Workers Static Assets)
 
 ```powershell
 flutter build web --release --no-wasm-dry-run `
@@ -50,7 +50,12 @@ flutter build web --release --no-wasm-dry-run `
   --dart-define=GOOGLE_CLIENT_ID=<YOUR-WEB-CLIENT-ID>
 ```
 
-Upload the generated `build/web` folder to **Cloudflare Pages** (`web/_redirects` handles SPA routing).
+From the repository root (`OpticalShop/`), deploy `optical_shop/build/web` with Wrangler:
+
+```powershell
+npx wrangler login
+npx wrangler deploy --assets=optical_shop/build/web --name=optimanager --compatibility-date=2026-12-01
+```
 
 ---
 

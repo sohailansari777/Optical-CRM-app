@@ -11,7 +11,7 @@ It covers customer CRM, OD/OS prescriptions, POS billing, dual invoice templates
 - **Role-Based Authentication & Access Control**:
   - **Owner**: Signs in with **Google OAuth 2.0** (full shop, settings, financial, and staff control).
   - **Manager / Staff**: Sign in with **Email & Password** created by the Owner/Manager inside **Staff Roles** (public registration UI is disabled).
-  - **Forgot Password**: 6-digit OTP reset flow via **Resend API** or **Gmail SMTP**.
+  - **Forgot Password**: 6-digit OTP reset flow via **Brevo API**, **Resend API**, or **Gmail SMTP**.
   - **Staff Email Verification (Option A)**: DNS MX domain check + 6-digit email OTP verification required before creating a Staff/Manager account.
 - **Dashboard & Analytics**:
   - Real-time KPIs, `Revenue | Customers` toggle, Indian compact axis formatting (`K`/`L`/`Cr`), tested up to 10,000+ customers/orders.
@@ -53,7 +53,7 @@ OpticalShop/
 │   │   │   ├── setup/           # Initial owner setup
 │   │   │   ├── shops/           # Shop profile, branding/logo, settings, aiConfig
 │   │   │   └── users/           # Team management, DNS MX & email OTP verification
-│   │   ├── utils/               # mailer (Resend/SMTP), email-domain (MX), secret-cipher
+│   │   ├── utils/               # mailer (Brevo/Resend/SMTP), email-domain (MX), secret-cipher
 │   │   ├── app.js
 │   │   └── server.js
 │   ├── tests/integration/       # Vitest + Supertest + MongoMemoryServer suite
@@ -86,7 +86,7 @@ OpticalShop/
 - **Flutter SDK** (3.x+)
 - **MongoDB** (local `mongodb://127.0.0.1:27017` or free **MongoDB Atlas M0**)
 - **Google Cloud OAuth 2.0 Web Client ID** (for Owner Google Sign-In)
-- Optional: **Resend API key** (with verified domain) or **Gmail App Password** (for real OTP emails)
+- Optional: **Brevo API key** (free 300 emails/day, no domain needed), **Resend API key** (with verified domain), or **Gmail App Password** (for real OTP emails)
 - Optional: **Google AI Studio Gemini API Key** (free tier, for AI Assistant)
 
 ---
@@ -147,9 +147,11 @@ See [`backend/.env.example`](backend/.env.example) and [`backend/.env.production
 | `CORS_ORIGINS` | Yes | Comma-separated frontend URLs (exact HTTPS domain in prod, no `*`) |
 | `GOOGLE_CLIENT_ID` | For Google login | Must match Flutter `GOOGLE_CLIENT_ID` & `web/index.html` |
 | `GOOGLE_CLIENT_SECRET` | Optional | Direct Google OAuth server secret |
-| `RESEND_API_KEY` | Recommended | Resend HTTPS API key for OTP emails (takes priority over SMTP) |
+| `BREVO_API_KEY` | Recommended | Brevo HTTPS REST API key (`xkeysib-...`, NOT `xsmtpsib-...`) — free 300 emails/day, no domain needed (priority 1) |
+| `BREVO_FROM` | With Brevo | Verified Brevo sender (e.g. `OptiManager <your-gmail@gmail.com>`) |
+| `RESEND_API_KEY` | Alternative | Resend HTTPS API key for OTP emails (priority 2, requires verified custom domain) |
 | `RESEND_FROM` | With Resend | Verified sender (e.g. `OptiManager <noreply@yourdomain.com>`) |
-| `SMTP_HOST` / `SMTP_PORT` | Alternative | e.g. `smtp.gmail.com` / `465` |
+| `SMTP_HOST` / `SMTP_PORT` | Alternative | e.g. `smtp.gmail.com` / `465` (priority 3) |
 | `SMTP_USER` / `SMTP_APP_PASSWORD` | Alternative | Gmail address + 16-char App Password (works without custom domain) |
 | `SMTP_FROM` | Optional | Sender display name/address for SMTP |
 | `GEMINI_API_KEY` | Optional | Default free-tier Gemini key (fallback if shop has no key in Settings) |
@@ -182,28 +184,40 @@ git push -u origin main
    - **Health Check Path:** `/api/v1/health`
 3. Fill in environment variables (`MONGODB_URI`, `CORS_ORIGINS`, `GOOGLE_CLIENT_ID`, `RESEND_*` or `SMTP_*`, `GEMINI_API_KEY`, etc.).
    - In **MongoDB Atlas -> Network Access**, allow `0.0.0.0/0` so Render can connect.
-4. Copy your live backend HTTPS URL (e.g., `https://optimanager-api.onrender.com`).
+   - *Tip:* If Render/Alpine ever throws `querySrv ENOTFOUND`, use Atlas's standard non-SRV `mongodb://` replica-set connection string.
+4. Copy your live backend HTTPS URL (e.g., `https://optimanager-api-dvhy.onrender.com`).
 
-### Step 3: Build & Deploy Frontend on Cloudflare Pages (Free)
+### Step 3: Build & Deploy Frontend on Cloudflare Workers Static Assets (Free)
 Build the release web bundle pointing to your live backend URL:
 
 ```powershell
 Set-Location -Path "optical_shop"
 flutter build web --release --no-wasm-dry-run `
-  --dart-define=API_BASE_URL=https://optimanager-api.onrender.com/api/v1 `
+  --dart-define=API_BASE_URL=https://optimanager-api-dvhy.onrender.com/api/v1 `
   --dart-define=GOOGLE_CLIENT_ID=<YOUR-WEB-CLIENT-ID>
 ```
 
-Deploy `optical_shop/build/web` on **Cloudflare Dashboard -> Workers & Pages -> Create -> Pages -> Upload assets** (includes `web/_redirects` for SPA routing).
+Deploy `optical_shop/build/web` from the **repo root (`OpticalShop/`)** using Wrangler:
+
+```powershell
+npx wrangler login
+npx wrangler deploy --assets=optical_shop/build/web --name=optimanager --compatibility-date=2026-12-01
+```
+
+Then enable the **`workers.dev`** toggle in **Cloudflare Dashboard -> Workers & Pages -> `optimanager` -> `Domains`** (gives you `https://<worker>.workers.dev`).
+
+*(Note: Do **not** include a `/* /index.html 200` `_redirects` file for Cloudflare Workers Static Assets — Cloudflare rejects it with error `100324`.)*
 
 ### Step 4: Finalize Google OAuth & CORS
-1. **Render Env Vars**: Set `CORS_ORIGINS` to your exact Cloudflare Pages / custom HTTPS domain (remove `*` and `localhost`), then redeploy.
+1. **Render Env Vars**: Set `CORS_ORIGINS` to your exact Cloudflare / custom HTTPS domain (remove `*` and `localhost`), then redeploy.
 2. **Google Cloud Console -> APIs & Services -> Credentials -> Web Client -> Authorized JavaScript origins**: Add your live frontend HTTPS URL.
 3. **OAuth consent screen**: Switch publishing status to **In production** so all shop owners can sign in.
 
-### Step 5: Email OTP Notes
+### Step 5: Email OTP & Production Logo Notes
+- **Brevo (`BREVO_API_KEY`)**: Works on Render Free tier with **no custom domain** (300 emails/day free). Use an **API key (`xkeysib-...`)** with Transactional Email send permission (not an `xsmtpsib-...` SMTP key), and verify your sender Gmail at `app.brevo.com/senders/list`.
 - **Resend (`onboarding@resend.dev`)**: Only delivers to your own Resend account email until you verify a custom domain at `resend.com/domains` and update `RESEND_FROM`.
-- **Gmail SMTP App Password**: Works without a custom domain to deliver OTPs to any staff/manager email.
+- **Gmail SMTP App Password**: Works locally without a custom domain (Render Free may block outbound SMTP ports).
+- **Shop Logos in Production**: When `NODE_ENV=production`, uploaded logos are persisted directly in MongoDB as validated base64 `data:` URIs so they survive Render restarts and avoid container permission (`EACCES`) errors.
 
 ---
 
