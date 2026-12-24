@@ -8,7 +8,7 @@ class OptiManagerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'OptiManager — Optical Shop Management',
+      title: 'Opti CRM — Optical Shop Management',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

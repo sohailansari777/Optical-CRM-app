@@ -38,7 +38,8 @@ class AppLogo extends ConsumerWidget {
     final activeShopName = (shopName != null && shopName!.trim().isNotEmpty)
         ? shopName!.trim()
         : (shopProfile.shopName.trim().isNotEmpty &&
-                shopProfile.shopName.trim() != 'OptiManager Optical Store'
+                shopProfile.shopName.trim() != 'OptiManager Optical Store' &&
+                shopProfile.shopName.trim() != 'Opti CRM Optical Store'
             ? shopProfile.shopName.trim()
             : null);
 
@@ -47,31 +48,30 @@ class AppLogo extends ConsumerWidget {
       logoBadge = ShopLogoView(
         logoUrl: activeLogoUrl,
         shopName: activeShopName ?? AppConstants.appName,
-        width: compact ? iconSize * 1.3 : iconSize * 1.5,
+        width: compact ? iconSize * 1.6 : iconSize * 1.9,
         height: iconSize,
         fit: BoxFit.contain,
         preserveTransparency: true,
       );
     } else {
-      logoBadge = Container(
-        width: iconSize,
+      logoBadge = Image.asset(
+        AppConstants.defaultLogoAsset,
+        width: compact ? iconSize * 1.8 : iconSize * 2.1,
         height: iconSize,
-        decoration: BoxDecoration(
-          color: AppColors.primary,
-          borderRadius: BorderRadius.circular(iconSize * 0.28),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.18),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => Container(
+          width: iconSize,
+          height: iconSize,
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(iconSize * 0.28),
+          ),
+          child: Center(
+            child: Icon(
+              Icons.remove_red_eye_rounded,
+              color: AppColors.secondary,
+              size: iconSize * 0.55,
             ),
-          ],
-        ),
-        child: Center(
-          child: Icon(
-            Icons.remove_red_eye_rounded,
-            color: AppColors.secondary,
-            size: iconSize * 0.55,
           ),
         ),
       );
@@ -81,7 +81,7 @@ class AppLogo extends ConsumerWidget {
 
     final displayName = activeShopName ?? AppConstants.appName;
     final displayTagline = activeShopName != null
-        ? 'OptiManager • Vision Care'
+        ? 'Opti CRM • Vision Care'
         : AppConstants.appTagline;
 
     final logoContent = Column(

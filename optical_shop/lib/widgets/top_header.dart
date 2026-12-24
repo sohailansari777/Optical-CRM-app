@@ -185,7 +185,7 @@ class TopHeader extends ConsumerWidget {
         backgroundColor: AppColors.surface,
         title: const Text('Log Out', style: TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.bold)),
         content: const Text(
-          'Are you sure you want to log out of OptiManager? Your session will be ended securely.',
+          'Are you sure you want to log out of Opti CRM? Your session will be ended securely.',
           style: TextStyle(color: AppColors.secondaryText),
         ),
         actions: [

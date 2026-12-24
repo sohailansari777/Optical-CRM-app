@@ -112,7 +112,7 @@ class AccessDeniedScreen extends ConsumerWidget {
                         const Divider(height: 1),
                         const SizedBox(height: 12),
                         Text(
-                          'OptiManager uses dedicated installations. Google Sign-In validates identity, but access requires explicit owner invitation.',
+                          'Opti CRM uses dedicated installations. Google Sign-In validates identity, but access requires explicit owner invitation.',
                           style: AppTextStyles.caption.copyWith(
                             color: AppColors.mutedText,
                             height: 1.3,

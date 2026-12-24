@@ -824,7 +824,7 @@ class AppStateNotifier extends Notifier<AppState> {
   }
 
   /// Deletes a specific column from a section and removes its cell values from all rows.
-  /// Prevents deletion if column is required.
+  /// Prevents deletion only if it is the last remaining column in the section.
   bool deleteLensColumn(String sectionId, String columnId) {
     bool deleted = false;
     final updated = state.lensSections.map((sec) {
@@ -834,8 +834,8 @@ class AppStateNotifier extends Notifier<AppState> {
           orElse: () => LensColumnModel(columnId: '', name: '', type: LensColumnDataType.text),
         );
 
-        // Required columns (e.g. Lens Name) must never be deleted
-        if (targetCol.columnId.isEmpty || targetCol.required) {
+        // Always keep at least one column so the section table remains usable
+        if (targetCol.columnId.isEmpty || sec.columns.length <= 1) {
           return sec;
         }
 
@@ -912,6 +912,25 @@ class AppStateNotifier extends Notifier<AppState> {
     final updated = state.lensSections.map((sec) {
       if (sec.sectionId == sectionId) {
         final rows = sec.rows.where((r) => r.rowId != rowId).toList();
+        return sec.copyWith(rows: rows);
+      }
+      return sec;
+    }).toList();
+    state = state.copyWith(lensSections: updated);
+
+    if (apiClient != null) {
+      syncLensSectionToBackend(sectionId, apiClient);
+    }
+  }
+
+  /// Restores a previously deleted lens row at its original index (used for 5-second Undo).
+  void restoreLensRow(String sectionId, LensRowModel row, {int? index, dynamic apiClient}) {
+    final updated = state.lensSections.map((sec) {
+      if (sec.sectionId == sectionId) {
+        if (sec.rows.any((r) => r.rowId == row.rowId)) return sec;
+        final rows = List<LensRowModel>.from(sec.rows);
+        final insertAt = index != null ? index.clamp(0, rows.length) : rows.length;
+        rows.insert(insertAt, row);
         return sec.copyWith(rows: rows);
       }
       return sec;

@@ -5,6 +5,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../app/router.dart';
 import '../features/auth/presentation/auth_controller.dart';
+import '../core/constants/app_constants.dart';
 import '../core/widgets/shop_logo_view.dart';
 
 class SidebarNavItem {
@@ -62,11 +63,17 @@ class AppSidebar extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                const ShopLogoView(
-                  width: 44,
-                  height: 36,
+                ShopLogoView(
+                  width: 52,
+                  height: 32,
                   fit: BoxFit.contain,
                   preserveTransparency: true,
+                  fallback: Image.asset(
+                    AppConstants.defaultLogoAsset,
+                    width: 52,
+                    height: 32,
+                    fit: BoxFit.contain,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -79,7 +86,7 @@ class AppSidebar extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const Text(
-                        'OptiManager SaaS',
+                        'Opti CRM',
                         style: TextStyle(fontSize: 11, color: AppColors.secondaryText),
                       ),
                     ],
@@ -186,7 +193,7 @@ class AppSidebar extends ConsumerWidget {
         backgroundColor: AppColors.surface,
         title: const Text('Log Out', style: TextStyle(color: AppColors.primaryText, fontWeight: FontWeight.bold)),
         content: const Text(
-          'Are you sure you want to log out of OptiManager? Your session tokens will be securely cleared.',
+          'Are you sure you want to log out of Opti CRM? Your session tokens will be securely cleared.',
           style: TextStyle(color: AppColors.secondaryText),
         ),
         actions: [

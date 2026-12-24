@@ -1,6 +1,7 @@
 class AppConstants {
-  static const String appName = 'OptiManager';
+  static const String appName = 'Opti CRM';
   static const String appTagline = 'Optical Shop Management System';
+  static const String defaultLogoAsset = 'assets/images/opti_crm_logo.png';
 
   static const String termsNotice =
       'Terms & Conditions and Privacy Policy.';

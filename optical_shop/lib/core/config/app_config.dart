@@ -66,7 +66,7 @@ class AppConfig {
   static const Duration receiveTimeout = Duration(seconds: 15);
 
   /// Application branding name.
-  static const String appName = 'OptiManager';
+  static const String appName = 'Opti CRM';
 
   /// Application version tag.
   static const String appVersion = '1.0.0';

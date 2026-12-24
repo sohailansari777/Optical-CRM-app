@@ -112,7 +112,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   const SizedBox(height: 8),
                   Text(
                     authState.errorMessage ??
-                        'Could not connect to OptiManager backend. Ensure the backend is running.',
+                        'Could not connect to Opti CRM backend. Ensure the backend is running.',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.bodySmall.copyWith(
                       color: AppColors.secondaryText,
@@ -163,7 +163,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
                 // App version footer
                 Text(
-                  'OptiManager v${AppConfig.appVersion}',
+                  'Opti CRM v${AppConfig.appVersion}',
                   style: AppTextStyles.caption.copyWith(
                     color: AppColors.mutedText,
                     fontSize: 11,

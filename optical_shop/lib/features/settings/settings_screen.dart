@@ -365,10 +365,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             const SizedBox(height: AppSpacing.sm),
             OutlinedButton.icon(
               onPressed: () {
-                textCtrl.text = 'assets/images/optical_glasses.png';
+                textCtrl.text = 'assets/images/opti_crm_logo.png';
               },
               icon: const Icon(Icons.auto_awesome_rounded, size: 16),
-              label: const Text('Select Bundled Optical Glasses Asset', style: TextStyle(fontSize: 12)),
+              label: const Text('Select Default Opti CRM Logo', style: TextStyle(fontSize: 12)),
             ),
           ],
         ),
