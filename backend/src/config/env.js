@@ -28,7 +28,10 @@ const envSchema = z.object({
   TURNSTILE_SECRET_KEY: z.string().optional(),
   TURNSTILE_VERIFY_URL: z.string().optional(),
   CLOUDFLARE_WORKER_SHARED_SECRET: z.string().optional(),
-  // Resend HTTP Email API (Recommended for cloud production — works over HTTPS)
+  // Brevo HTTP Email API (Free 300 emails/day, no custom domain needed, works on Render)
+  BREVO_API_KEY: z.string().optional(),
+  BREVO_FROM: z.string().optional(),
+  // Resend HTTP Email API (Recommended with custom verified domain)
   RESEND_API_KEY: z.string().optional(),
   RESEND_FROM: z.string().optional(),
   // Free Gmail SMTP for OTP Emails (Optional alternative to Resend)

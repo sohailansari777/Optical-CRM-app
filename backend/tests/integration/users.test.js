@@ -384,4 +384,60 @@ describe('User Management and Role Authorization', () => {
       globalThis.fetch = originalFetch;
     }
   });
+
+  it('Delivers staff verification OTP through Brevo HTTP API when BREVO_API_KEY is configured', async () => {
+    setMockMxResolver(async () => true);
+    const originalBrevoKey = env.BREVO_API_KEY;
+    const originalBrevoFrom = env.BREVO_FROM;
+    const originalFetch = globalThis.fetch;
+    const brevoRequests = [];
+
+    env.BREVO_API_KEY = 'xkeysib-test-key-12345';
+    env.BREVO_FROM = 'OptiManager <owner@optivision.com>';
+    globalThis.fetch = async (url, init) => {
+      brevoRequests.push({ url, init });
+      return {
+        ok: true,
+        status: 201,
+        json: async () => ({ messageId: '<msg_brevo_123>' }),
+      };
+    };
+
+    try {
+      const sendRes = await request(app)
+        .post('/api/v1/users/send-email-otp')
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({
+          email: 'brevo.staff@optivision.com',
+          name: 'Brevo Staff',
+        });
+
+      expect(sendRes.status).toBe(200);
+      expect(sendRes.body.data.delivered).toBe(true);
+      expect(sendRes.body.data.mode).toBe('brevo');
+      expect(brevoRequests.length).toBe(1);
+      expect(brevoRequests[0].url).toBe('https://api.brevo.com/v3/smtp/email');
+      expect(brevoRequests[0].init.headers['api-key']).toBe('xkeysib-test-key-12345');
+
+      const body = JSON.parse(brevoRequests[0].init.body);
+      expect(body.sender).toEqual({ name: 'OptiManager', email: 'owner@optivision.com' });
+      expect(body.to).toEqual([{ email: 'brevo.staff@optivision.com', name: 'Brevo Staff' }]);
+      const otpMatch = body.subject.match(/^(\d{6})/);
+      expect(otpMatch).toBeTruthy();
+
+      const verifyRes = await request(app)
+        .post('/api/v1/users/verify-email-otp')
+        .set('Authorization', `Bearer ${ownerToken}`)
+        .send({
+          email: 'brevo.staff@optivision.com',
+          otp: otpMatch[1],
+        });
+      expect(verifyRes.status).toBe(200);
+      expect(verifyRes.body.data.verified).toBe(true);
+    } finally {
+      env.BREVO_API_KEY = originalBrevoKey;
+      env.BREVO_FROM = originalBrevoFrom;
+      globalThis.fetch = originalFetch;
+    }
+  });
 });
