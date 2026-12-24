@@ -4,6 +4,8 @@
 
 It covers customer CRM, OD/OS prescriptions, POS billing, dual invoice templates (with and without lens power), dynamic Excel-style lens spreadsheets, frame inventory, role-based staff management with email OTP verification, and a low-token **Gemini AI Assistant** grounded in live shop data.
 
+> **Complete Step-by-Step Setup & Client Handover Guidebook:** See [`SETUP_GUIDE.md`](SETUP_GUIDE.md)
+
 ---
 
 ## Features
@@ -72,7 +74,7 @@ OpticalShop/
 │   │   ├── providers/           # Riverpod state management
 │   │   └── widgets/             # Sidebar, TopHeader, shared UI components
 │   ├── test/                    # Flutter unit & widget tests
-│   └── web/                     # index.html, manifest.json, _redirects (Cloudflare Pages)
+│   └── web/                     # index.html, manifest.json
 ├── cloudflare-auth-worker/      # Optional Cloudflare Auth Worker
 ├── render.yaml                  # Render.com backend deployment blueprint
 └── .gitignore
@@ -107,7 +109,7 @@ Verify backend is running:
 - Health: `http://localhost:5000/api/v1/health`
 - Readiness: `http://localhost:5000/api/v1/ready`
 
-*(Note: When running locally without `RESEND_API_KEY` or `SMTP_*`, OTP codes are printed as `[DEV ONLY] ... devOtp` in the backend console log.)*
+*(Note: When running locally without `BREVO_API_KEY`, `RESEND_API_KEY`, or `SMTP_*`, OTP codes are printed as `[DEV ONLY] ... devOtp` in the backend console log.)*
 
 ### 2. Run Flutter Frontend
 
@@ -162,7 +164,7 @@ See [`backend/.env.example`](backend/.env.example) and [`backend/.env.production
 
 ## Free Production Deployment Guide
 
-Recommended **₹0 Free Stack**: **MongoDB Atlas** + **Render.com** (Backend) + **Cloudflare Pages** (Frontend).
+Recommended **₹0 Free Stack**: **MongoDB Atlas** + **Render.com** (Backend) + **Cloudflare Workers Static Assets** (Frontend) + **Brevo** (OTP Emails). For the full guidebook (including troubleshooting and client handover checklist), see [`SETUP_GUIDE.md`](SETUP_GUIDE.md).
 
 ### Step 1: Push to a Private GitHub Repository
 Initialize git inside `OpticalShop/` (verify `.env` and service account JSONs are ignored before committing):
@@ -182,7 +184,7 @@ git push -u origin main
    - **Root Directory:** `backend`
    - **Runtime:** `Docker` (`Dockerfile` sets `NODE_ENV=production`)
    - **Health Check Path:** `/api/v1/health`
-3. Fill in environment variables (`MONGODB_URI`, `CORS_ORIGINS`, `GOOGLE_CLIENT_ID`, `RESEND_*` or `SMTP_*`, `GEMINI_API_KEY`, etc.).
+3. Fill in environment variables (`MONGODB_URI`, `CORS_ORIGINS`, `GOOGLE_CLIENT_ID`, `BREVO_API_KEY` / `BREVO_FROM` [recommended], or `RESEND_*` / `SMTP_*`, `GEMINI_API_KEY`, etc.).
    - In **MongoDB Atlas -> Network Access**, allow `0.0.0.0/0` so Render can connect.
    - *Tip:* If Render/Alpine ever throws `querySrv ENOTFOUND`, use Atlas's standard non-SRV `mongodb://` replica-set connection string.
 4. Copy your live backend HTTPS URL (e.g., `https://optimanager-api-dvhy.onrender.com`).
