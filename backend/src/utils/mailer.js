@@ -41,7 +41,7 @@ function _parseSenderAddress(rawFrom, fallbackName = 'OptiManager') {
 }
 
 async function _deliverViaBrevo({ to, name, subject, text, html }) {
-  const apiKey = env.BREVO_API_KEY.trim();
+  const apiKey = env.BREVO_API_KEY.replace(/\s+/g, '');
   const rawFrom = env.BREVO_FROM?.trim() || env.SMTP_USER?.trim() || '';
   const sender = _parseSenderAddress(rawFrom);
 
@@ -52,21 +52,36 @@ async function _deliverViaBrevo({ to, name, subject, text, html }) {
     );
   }
 
-  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': apiKey,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({
-      sender,
-      to: [{ email: to, name: name || undefined }],
-      subject,
-      textContent: text,
-      htmlContent: html,
-    }),
-  });
+  let response;
+  try {
+    const recipient = { email: to };
+    if (name?.trim()) {
+      recipient.name = name.trim();
+    }
+    response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender,
+        to: [recipient],
+        subject,
+        textContent: text,
+        htmlContent: html,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch (err) {
+    logger.error({ to, err: err.message }, 'Brevo API request failed or timed out.');
+    throw new AppError(
+      `Email service request failed or timed out: ${err.message}`,
+      504,
+      'EMAIL_DELIVERY_TIMEOUT'
+    );
+  }
 
   if (!response.ok) {
     let message = `Brevo email delivery failed (${response.status}).`;
@@ -86,23 +101,34 @@ async function _deliverViaBrevo({ to, name, subject, text, html }) {
 }
 
 async function _deliverViaResend({ to, subject, text, html }) {
-  const apiKey = env.RESEND_API_KEY.trim();
+  const apiKey = env.RESEND_API_KEY.replace(/\s+/g, '');
   const from = env.RESEND_FROM?.trim() || 'OptiManager <onboarding@resend.dev>';
 
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      subject,
-      text,
-      html,
-    }),
-  });
+  let response;
+  try {
+    response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject,
+        text,
+        html,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch (err) {
+    logger.error({ to, err: err.message }, 'Resend API request failed or timed out.');
+    throw new AppError(
+      `Email service request failed or timed out: ${err.message}`,
+      504,
+      'EMAIL_DELIVERY_TIMEOUT'
+    );
+  }
 
   if (!response.ok) {
     let message = `Resend email delivery failed (${response.status}).`;

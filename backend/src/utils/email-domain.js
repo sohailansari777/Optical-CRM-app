@@ -2,6 +2,21 @@ import dns from 'node:dns';
 import env from '../config/env.js';
 import { AppError } from './app-error.js';
 
+const KNOWN_VALID_EMAIL_DOMAINS = new Set([
+  'gmail.com',
+  'googlemail.com',
+  'outlook.com',
+  'hotmail.com',
+  'live.com',
+  'yahoo.com',
+  'yahoo.in',
+  'icloud.com',
+  'proton.me',
+  'protonmail.com',
+  'zoho.com',
+  'rediffmail.com',
+]);
+
 let mockMxResolver = null;
 
 /**
@@ -38,9 +53,14 @@ export const verifyEmailDomainMx = async (email) => {
     return { domain, verifiedByDns: false };
   }
 
+  // Skip slow container DNS round-trip for major well-known providers (still catches typos like gmial.com)
+  if (!mockMxResolver && KNOWN_VALID_EMAIL_DOMAINS.has(domain)) {
+    return { domain, verifiedByDns: false, knownProvider: true };
+  }
+
   const lookup = mockMxResolver || _defaultDnsLookup;
   try {
-    const hasMailRoute = await _withTimeout(lookup(domain), 4500);
+    const hasMailRoute = await _withTimeout(lookup(domain), 2500);
     if (!hasMailRoute) {
       throw AppError.badRequest(
         `Email domain "${domain}" cannot receive emails. Please check the spelling.`,
