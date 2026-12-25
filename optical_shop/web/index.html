@@ -1,26 +1,18 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Opti CRM — Optical Shop Management Software">
   <!-- Free Google OAuth 2.0 Web Client ID (from Google Cloud Console -> Credentials) -->
   <meta name="google-signin-client_id" content="787422396301-ols9rjbnsfglj8fmjcs2vh7nku0pgcmk.apps.googleusercontent.com">
+
+  <!-- Preconnect hints for faster auth & API startup -->
+  <link rel="preconnect" href="https://accounts.google.com" crossorigin>
+  <link rel="preconnect" href="https://optimanager-api-dvhy.onrender.com" crossorigin>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -42,40 +34,76 @@
       background: transparent;
     }
     html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f8fafc;
       scrollbar-width: none;
       -ms-overflow-style: none;
       overflow-y: auto;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #opti-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      z-index: 9999;
+      transition: opacity 0.2s ease-out;
+    }
+    #opti-splash.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .opti-splash-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      margin-bottom: 14px;
+    }
+    .opti-splash-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f1e36;
+      letter-spacing: -0.3px;
+      margin-bottom: 16px;
+    }
+    .opti-splash-spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #008ba3;
+      border-radius: 50%;
+      animation: opti-spin 0.8s linear infinite;
+    }
+    @keyframes opti-spin {
+      to { transform: rotate(360deg); }
     }
   </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <!-- Instant lightweight splash for fast FCP/LCP while Flutter Web boots -->
+  <div id="opti-splash" aria-live="polite" aria-label="Loading Opti CRM">
+    <img class="opti-splash-logo" src="icons/Icon-192.png" alt="Opti CRM" width="96" height="96" />
+    <div class="opti-splash-title">Opti CRM</div>
+    <div class="opti-splash-spinner" role="status"></div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function(registrations) {
-        for (let registration of registrations) {
-          registration.unregister();
-        }
-      });
-    }
-    if ('caches' in window) {
-      caches.keys().then(function(names) {
-        for (let name of names) {
-          caches.delete(name);
-        }
-      });
-    }
-  </script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <script>
+    // Dismiss instant HTML splash once Flutter renders its first frame
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('opti-splash');
+      if (splash) {
+        splash.classList.add('hidden');
+        setTimeout(function () {
+          if (splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 250);
+      }
+    }, { once: true });
+
     window.optiGetGoogleClientId = function () {
       var meta = document.querySelector('meta[name="google-signin-client_id"]');
       return meta ? (meta.getAttribute('content') || '').trim() : '';
@@ -111,7 +139,22 @@
         tokenClient.requestAccessToken({ prompt: 'select_account' });
       });
     };
+
+    // Lazy-load Cloudflare Turnstile ONLY when a siteKey is actually used
+    var _turnstileScriptLoaded = false;
+    function _ensureTurnstileScript() {
+      if (_turnstileScriptLoaded || window.turnstile) return;
+      _turnstileScriptLoaded = true;
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+
     window.optiRenderTurnstile = function (container, siteKey, onSuccess, onExpired) {
+      if (!siteKey) return;
+      _ensureTurnstileScript();
       function tryRender() {
         if (window.turnstile && typeof window.turnstile.render === 'function') {
           window.turnstile.render(container, {
