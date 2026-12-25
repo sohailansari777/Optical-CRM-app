@@ -1377,14 +1377,12 @@ class _CustomerDetailsScreenState extends ConsumerState<CustomerDetailsScreen> w
           const SizedBox(height: AppSpacing.md),
           const Text('Right Eye (OD / RE)', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.accent, fontSize: 12)),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(child: TextField(controller: _rSph, decoration: const InputDecoration(labelText: 'SPH'))),
-              const SizedBox(width: 6),
-              Expanded(child: TextField(controller: _rCyl, decoration: const InputDecoration(labelText: 'CYL'))),
-              const SizedBox(width: 6),
-              Expanded(
-                child: TextField(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final rFields = [
+                TextField(controller: _rSph, decoration: const InputDecoration(labelText: 'SPH')),
+                TextField(controller: _rCyl, decoration: const InputDecoration(labelText: 'CYL')),
+                TextField(
                   controller: _rAxis,
                   keyboardType: const TextInputType.numberWithOptions(decimal: false, signed: false),
                   inputFormatters: [
@@ -1393,26 +1391,38 @@ class _CustomerDetailsScreenState extends ConsumerState<CustomerDetailsScreen> w
                   ],
                   decoration: const InputDecoration(labelText: 'Axis (°)', hintText: '0–180'),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(child: TextField(controller: _rVision, decoration: const InputDecoration(labelText: 'Vision (e.g. 6/6)'))),
-              const SizedBox(width: 6),
-              Expanded(child: TextField(controller: _rAdd, decoration: const InputDecoration(labelText: 'ADD'))),
-              const SizedBox(width: 6),
-              Expanded(child: TextField(controller: _rPd, decoration: const InputDecoration(labelText: 'PD'))),
-            ],
+                TextField(controller: _rVision, decoration: const InputDecoration(labelText: 'Vision (6/6)')),
+                TextField(controller: _rAdd, decoration: const InputDecoration(labelText: 'ADD')),
+                TextField(controller: _rPd, decoration: const InputDecoration(labelText: 'PD')),
+              ];
+              if (constraints.maxWidth < 600) {
+                return Column(
+                  children: [
+                    Row(children: [Expanded(child: rFields[0]), const SizedBox(width: 8), Expanded(child: rFields[1]), const SizedBox(width: 8), Expanded(child: rFields[2])]),
+                    const SizedBox(height: 8),
+                    Row(children: [Expanded(child: rFields[3]), const SizedBox(width: 8), Expanded(child: rFields[4]), const SizedBox(width: 8), Expanded(child: rFields[5])]),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  for (int i = 0; i < rFields.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(child: rFields[i]),
+                  ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           const Text('Left Eye (OS / LE)', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.success, fontSize: 12)),
           const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(child: TextField(controller: _lSph, decoration: const InputDecoration(labelText: 'SPH'))),
-              const SizedBox(width: 6),
-              Expanded(child: TextField(controller: _lCyl, decoration: const InputDecoration(labelText: 'CYL'))),
-              const SizedBox(width: 6),
-              Expanded(
-                child: TextField(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final lFields = [
+                TextField(controller: _lSph, decoration: const InputDecoration(labelText: 'SPH')),
+                TextField(controller: _lCyl, decoration: const InputDecoration(labelText: 'CYL')),
+                TextField(
                   controller: _lAxis,
                   keyboardType: const TextInputType.numberWithOptions(decimal: false, signed: false),
                   inputFormatters: [
@@ -1421,14 +1431,28 @@ class _CustomerDetailsScreenState extends ConsumerState<CustomerDetailsScreen> w
                   ],
                   decoration: const InputDecoration(labelText: 'Axis (°)', hintText: '0–180'),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(child: TextField(controller: _lVision, decoration: const InputDecoration(labelText: 'Vision (e.g. 6/7)'))),
-              const SizedBox(width: 6),
-              Expanded(child: TextField(controller: _lAdd, decoration: const InputDecoration(labelText: 'ADD'))),
-              const SizedBox(width: 6),
-              Expanded(child: TextField(controller: _lPd, decoration: const InputDecoration(labelText: 'PD'))),
-            ],
+                TextField(controller: _lVision, decoration: const InputDecoration(labelText: 'Vision (6/6)')),
+                TextField(controller: _lAdd, decoration: const InputDecoration(labelText: 'ADD')),
+                TextField(controller: _lPd, decoration: const InputDecoration(labelText: 'PD')),
+              ];
+              if (constraints.maxWidth < 600) {
+                return Column(
+                  children: [
+                    Row(children: [Expanded(child: lFields[0]), const SizedBox(width: 8), Expanded(child: lFields[1]), const SizedBox(width: 8), Expanded(child: lFields[2])]),
+                    const SizedBox(height: 8),
+                    Row(children: [Expanded(child: lFields[3]), const SizedBox(width: 8), Expanded(child: lFields[4]), const SizedBox(width: 8), Expanded(child: lFields[5])]),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  for (int i = 0; i < lFields.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(child: lFields[i]),
+                  ],
+                ],
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           TextField(controller: _rxNotes, decoration: const InputDecoration(labelText: 'Clinical Recommendations & Lens Specifications')),

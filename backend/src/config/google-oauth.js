@@ -45,17 +45,28 @@ export const verifyGoogleCredentials = async ({
       );
     }
 
-    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        code: code.trim(),
-        client_id: env.GOOGLE_CLIENT_ID,
-        client_secret: env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: redirectUri || 'postmessage',
-        grant_type: 'authorization_code',
-      }),
-    });
+    let tokenRes;
+    try {
+      tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code: code.trim(),
+          client_id: env.GOOGLE_CLIENT_ID,
+          client_secret: env.GOOGLE_CLIENT_SECRET,
+          redirect_uri: redirectUri || 'postmessage',
+          grant_type: 'authorization_code',
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+    } catch (err) {
+      logger.error({ err: err.message }, 'Google OAuth code exchange request timed out or failed');
+      throw new AppError(
+        'Google authentication service took too long to respond. Please try again.',
+        504,
+        'GOOGLE_AUTH_TIMEOUT'
+      );
+    }
 
     const tokenJson = await tokenRes.json().catch(() => ({}));
     if (!tokenRes.ok) {
@@ -72,7 +83,17 @@ export const verifyGoogleCredentials = async ({
 
   if (resolvedIdToken) {
     const infoUrl = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(resolvedIdToken)}`;
-    const res = await fetch(infoUrl);
+    let res;
+    try {
+      res = await fetch(infoUrl, { signal: AbortSignal.timeout(10000) });
+    } catch (err) {
+      logger.error({ err: err.message }, 'Google ID token verification request timed out or failed');
+      throw new AppError(
+        'Google authentication service took too long to respond. Please try again.',
+        504,
+        'GOOGLE_AUTH_TIMEOUT'
+      );
+    }
     const payload = await res.json().catch(() => ({}));
 
     if (!res.ok || !payload.sub) {
@@ -109,9 +130,20 @@ export const verifyGoogleCredentials = async ({
   }
 
   if (resolvedAccessToken) {
-    const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-      headers: { Authorization: `Bearer ${resolvedAccessToken}` },
-    });
+    let userInfoRes;
+    try {
+      userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${resolvedAccessToken}` },
+        signal: AbortSignal.timeout(10000),
+      });
+    } catch (err) {
+      logger.error({ err: err.message }, 'Google userinfo request timed out or failed');
+      throw new AppError(
+        'Google authentication service took too long to respond. Please try again.',
+        504,
+        'GOOGLE_AUTH_TIMEOUT'
+      );
+    }
     const profile = await userInfoRes.json().catch(() => ({}));
 
     if (!userInfoRes.ok || !profile.sub) {

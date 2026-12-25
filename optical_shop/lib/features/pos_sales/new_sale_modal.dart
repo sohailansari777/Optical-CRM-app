@@ -531,7 +531,7 @@ class _NewSaleModalState extends ConsumerState<NewSaleModal> {
                 child: Text(
                   'Bill Date & Time: ${RegionalFormatter.formatDateTime(_billCreationTime)} (Asia/Kolkata)',
                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primaryText),
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
                 ),
               ),
             ],
@@ -545,37 +545,59 @@ class _NewSaleModalState extends ConsumerState<NewSaleModal> {
           style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.accent, fontSize: 11),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: TextFormField(
-                controller: _customerNameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Customer Name *',
-                  hintText: 'Enter customer name',
-                  prefixIcon: Icon(Icons.person_outline_rounded, size: 18),
-                  contentPadding: EdgeInsets.all(AppSpacing.md),
+        if (isMobile) ...[
+          TextFormField(
+            controller: _customerNameCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Customer Name *',
+              hintText: 'Enter customer name',
+              prefixIcon: Icon(Icons.person_outline_rounded, size: 18),
+              contentPadding: EdgeInsets.all(AppSpacing.md),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextFormField(
+            controller: _phoneCtrl,
+            keyboardType: TextInputType.phone,
+            decoration: const InputDecoration(
+              labelText: 'Phone Number (Optional)',
+              hintText: 'Enter mobile number',
+              prefixIcon: Icon(Icons.phone_outlined, size: 18),
+              contentPadding: EdgeInsets.all(AppSpacing.md),
+            ),
+          ),
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 3,
+                child: TextFormField(
+                  controller: _customerNameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Customer Name *',
+                    hintText: 'Enter customer name',
+                    prefixIcon: Icon(Icons.person_outline_rounded, size: 18),
+                    contentPadding: EdgeInsets.all(AppSpacing.md),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              flex: 2,
-              child: TextFormField(
-                controller: _phoneCtrl,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone Number (Optional)',
-                  hintText: 'Optional',
-                  prefixIcon: Icon(Icons.phone_outlined, size: 18),
-                  contentPadding: EdgeInsets.all(AppSpacing.md),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                flex: 2,
+                child: TextFormField(
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: const InputDecoration(
+                    labelText: 'Phone Number (Optional)',
+                    hintText: 'Optional',
+                    prefixIcon: Icon(Icons.phone_outlined, size: 18),
+                    contentPadding: EdgeInsets.all(AppSpacing.md),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         if (_matchingPhoneCustomer != null && _selectedCustomer == null) ...[
           const SizedBox(height: AppSpacing.xs),
           Container(
@@ -772,120 +794,157 @@ class _NewSaleModalState extends ConsumerState<NewSaleModal> {
                 children: [
                   Icon(Icons.remove_red_eye_rounded, size: 16, color: AppColors.accent),
                   SizedBox(width: AppSpacing.xs),
-                  Text(
-                    '4. EYE PRESCRIPTION (OPTIONAL)',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.accent, fontSize: 11),
+                  Expanded(
+                    child: Text(
+                      '4. EYE PRESCRIPTION (OPTIONAL)',
+                      style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.accent, fontSize: 11),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              // Table Header
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(4),
+              if (isMobile) ...[
+                _buildMobileEyeCard(
+                  label: 'RE — Right Eye',
+                  accentColor: AppColors.accent,
+                  sphSign: _rxRightSphSign,
+                  onSphSignChanged: (s) => setState(() => _rxRightSphSign = s ?? '+'),
+                  sphController: _rxRightSph,
+                  cylSign: _rxRightCylSign,
+                  onCylSignChanged: (s) => setState(() => _rxRightCylSign = s ?? '−'),
+                  cylController: _rxRightCyl,
+                  axisController: _rxRightAxis,
+                  visionController: _rxRightVision,
+                  addSign: _rxRightAddSign,
+                  onAddSignChanged: (s) => setState(() => _rxRightAddSign = s ?? '+'),
+                  addController: _rxRightAdd,
                 ),
-                child: const Row(
+                const SizedBox(height: AppSpacing.sm),
+                _buildMobileEyeCard(
+                  label: 'LE — Left Eye',
+                  accentColor: AppColors.success,
+                  sphSign: _rxLeftSphSign,
+                  onSphSignChanged: (s) => setState(() => _rxLeftSphSign = s ?? '+'),
+                  sphController: _rxLeftSph,
+                  cylSign: _rxLeftCylSign,
+                  onCylSignChanged: (s) => setState(() => _rxLeftCylSign = s ?? '−'),
+                  cylController: _rxLeftCyl,
+                  axisController: _rxLeftAxis,
+                  visionController: _rxLeftVision,
+                  addSign: _rxLeftAddSign,
+                  onAddSignChanged: (s) => setState(() => _rxLeftAddSign = s ?? '+'),
+                  addController: _rxLeftAdd,
+                ),
+              ] else ...[
+                // Table Header
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: const Row(
+                    children: [
+                      SizedBox(width: 32, child: Text('Eye', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
+                      SizedBox(width: 6),
+                      Expanded(child: Text('SPH', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
+                      SizedBox(width: 6),
+                      Expanded(child: Text('CYL', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
+                      SizedBox(width: 6),
+                      Expanded(child: Text('Axis (°)', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
+                      SizedBox(width: 6),
+                      Expanded(child: Text('Vision', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
+                      SizedBox(width: 6),
+                      Expanded(child: Text('ADD', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                // Row 1: RE — Right Eye
+                Row(
                   children: [
-                    SizedBox(width: 32, child: Text('Eye', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
-                    SizedBox(width: 6),
-                    Expanded(child: Text('SPH', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
-                    SizedBox(width: 6),
-                    Expanded(child: Text('CYL', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
-                    SizedBox(width: 6),
-                    Expanded(child: Text('Axis (°)', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
-                    SizedBox(width: 6),
-                    Expanded(child: Text('Vision', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
-                    SizedBox(width: 6),
-                    Expanded(child: Text('ADD', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.secondaryText))),
+                    const SizedBox(
+                      width: 32,
+                      child: Text('RE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.accent)),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildPowerCell(
+                        sign: _rxRightSphSign,
+                        onSignChanged: (s) => setState(() => _rxRightSphSign = s ?? '+'),
+                        controller: _rxRightSph,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildPowerCell(
+                        sign: _rxRightCylSign,
+                        onSignChanged: (s) => setState(() => _rxRightCylSign = s ?? '−'),
+                        controller: _rxRightCyl,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildAxisCell(controller: _rxRightAxis),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildVisionCell(controller: _rxRightVision),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildPowerCell(
+                        sign: _rxRightAddSign,
+                        onSignChanged: (s) => setState(() => _rxRightAddSign = s ?? '+'),
+                        controller: _rxRightAdd,
+                      ),
+                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 6),
-              // Row 1: RE — Right Eye
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 32,
-                    child: Text('RE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.accent)),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildPowerCell(
-                      sign: _rxRightSphSign,
-                      onSignChanged: (s) => setState(() => _rxRightSphSign = s ?? '+'),
-                      controller: _rxRightSph,
+                const SizedBox(height: 6),
+                // Row 2: LE — Left Eye
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 32,
+                      child: Text('LE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.success)),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildPowerCell(
-                      sign: _rxRightCylSign,
-                      onSignChanged: (s) => setState(() => _rxRightCylSign = s ?? '−'),
-                      controller: _rxRightCyl,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildPowerCell(
+                        sign: _rxLeftSphSign,
+                        onSignChanged: (s) => setState(() => _rxLeftSphSign = s ?? '+'),
+                        controller: _rxLeftSph,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildAxisCell(controller: _rxRightAxis),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildVisionCell(controller: _rxRightVision),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildPowerCell(
-                      sign: _rxRightAddSign,
-                      onSignChanged: (s) => setState(() => _rxRightAddSign = s ?? '+'),
-                      controller: _rxRightAdd,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildPowerCell(
+                        sign: _rxLeftCylSign,
+                        onSignChanged: (s) => setState(() => _rxLeftCylSign = s ?? '−'),
+                        controller: _rxLeftCyl,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              // Row 2: LE — Left Eye
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 32,
-                    child: Text('LE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.success)),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildPowerCell(
-                      sign: _rxLeftSphSign,
-                      onSignChanged: (s) => setState(() => _rxLeftSphSign = s ?? '+'),
-                      controller: _rxLeftSph,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildAxisCell(controller: _rxLeftAxis),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildPowerCell(
-                      sign: _rxLeftCylSign,
-                      onSignChanged: (s) => setState(() => _rxLeftCylSign = s ?? '−'),
-                      controller: _rxLeftCyl,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildVisionCell(controller: _rxLeftVision),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildAxisCell(controller: _rxLeftAxis),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildVisionCell(controller: _rxLeftVision),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _buildPowerCell(
-                      sign: _rxLeftAddSign,
-                      onSignChanged: (s) => setState(() => _rxLeftAddSign = s ?? '+'),
-                      controller: _rxLeftAdd,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _buildPowerCell(
+                        sign: _rxLeftAddSign,
+                        onSignChanged: (s) => setState(() => _rxLeftAddSign = s ?? '+'),
+                        controller: _rxLeftAdd,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -897,36 +956,59 @@ class _NewSaleModalState extends ConsumerState<NewSaleModal> {
           style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.accent, fontSize: 11),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: _totalCostCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Total Cost (₹) *',
-                  hintText: 'e.g. 3500',
-                  prefixIcon: Icon(Icons.currency_rupee_rounded, size: 18),
-                  contentPadding: EdgeInsets.all(AppSpacing.md),
+        if (isMobile) ...[
+          TextFormField(
+            controller: _totalCostCtrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Total Cost (₹) *',
+              hintText: 'e.g. 3500',
+              prefixIcon: Icon(Icons.currency_rupee_rounded, size: 18),
+              contentPadding: EdgeInsets.all(AppSpacing.md),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextFormField(
+            controller: _advancePaidCtrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              labelText: 'Advance Paid (₹)',
+              hintText: 'Default 0',
+              prefixIcon: Icon(Icons.payments_outlined, size: 18),
+              contentPadding: EdgeInsets.all(AppSpacing.md),
+            ),
+          ),
+        ] else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: _totalCostCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Total Cost (₹) *',
+                    hintText: 'e.g. 3500',
+                    prefixIcon: Icon(Icons.currency_rupee_rounded, size: 18),
+                    contentPadding: EdgeInsets.all(AppSpacing.md),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: TextFormField(
-                controller: _advancePaidCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'Advance Paid (₹)',
-                  hintText: 'Default 0',
-                  prefixIcon: Icon(Icons.payments_outlined, size: 18),
-                  contentPadding: EdgeInsets.all(AppSpacing.md),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: TextFormField(
+                  controller: _advancePaidCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Advance Paid (₹)',
+                    hintText: 'Default 0',
+                    prefixIcon: Icon(Icons.payments_outlined, size: 18),
+                    contentPadding: EdgeInsets.all(AppSpacing.md),
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         const SizedBox(height: AppSpacing.sm),
 
         // 7. Balance Due — Auto-calculated badge
@@ -1058,12 +1140,15 @@ class _NewSaleModalState extends ConsumerState<NewSaleModal> {
     );
 
     return Dialog(
+      insetPadding: isMobile
+          ? const EdgeInsets.symmetric(horizontal: 10, vertical: 16)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
       backgroundColor: AppColors.surfaceElevated,
       shape: RoundedRectangleBorder(borderRadius: AppSpacing.borderRadiusLg, side: const BorderSide(color: AppColors.border)),
       child: Container(
-        width: screenWidth > 900 ? 880 : screenWidth * 0.95,
-        height: isMobile ? screenHeight * 0.9 : null,
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        width: screenWidth > 900 ? 880 : screenWidth * 0.96,
+        height: isMobile ? screenHeight * 0.92 : null,
+        padding: EdgeInsets.all(isMobile ? AppSpacing.md : AppSpacing.xl),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1077,12 +1162,12 @@ class _NewSaleModalState extends ConsumerState<NewSaleModal> {
                       children: [
                         const ShopLogoView(width: 40, height: 32, fit: BoxFit.contain),
                         const SizedBox(width: AppSpacing.md),
-                        Expanded(
+                        const Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
+                            children: [
                               Text('New POS Billing Wizard', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryText)),
-                              Text('Simple bill form with live Kolkata timestamp and automatic balance calculation', style: TextStyle(fontSize: 11, color: AppColors.secondaryText), overflow: TextOverflow.ellipsis),
+                              Text('Simple bill form with live Kolkata timestamp and automatic balance calculation', style: TextStyle(fontSize: 11, color: AppColors.secondaryText), maxLines: 2),
                             ],
                           ),
                         ),
@@ -1110,31 +1195,155 @@ class _NewSaleModalState extends ConsumerState<NewSaleModal> {
                   ],
                 ),
               const SizedBox(height: AppSpacing.xl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: _isSubmitting ? null : () => Navigator.pop(context),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  ElevatedButton.icon(
-                    onPressed: _isSubmitting ? null : _completeSale,
-                    icon: _isSubmitting
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
-                        : const Icon(Icons.check_circle_rounded, size: 18),
-                    label: Text(_isSubmitting ? 'Processing Bill...' : 'Complete Sale & Generate Bill'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                      foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+              if (isMobile)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ElevatedButton.icon(
+                      onPressed: _isSubmitting ? null : _completeSale,
+                      icon: _isSubmitting
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                          : const Icon(Icons.check_circle_rounded, size: 18),
+                      label: Text(_isSubmitting ? 'Processing Bill...' : 'Complete Sale & Generate Bill'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.accent,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(height: AppSpacing.xs),
+                    TextButton(
+                      onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                      child: const Text('Cancel'),
+                    ),
+                  ],
+                )
+              else
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: _isSubmitting ? null : () => Navigator.pop(context),
+                      child: const Text('Cancel'),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    ElevatedButton.icon(
+                      onPressed: _isSubmitting ? null : _completeSale,
+                      icon: _isSubmitting
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                          : const Icon(Icons.check_circle_rounded, size: 18),
+                      label: Text(_isSubmitting ? 'Processing Bill...' : 'Complete Sale & Generate Bill'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.accent,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.md),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildMobileEyeCard({
+    required String label,
+    required Color accentColor,
+    required String sphSign,
+    required ValueChanged<String?> onSphSignChanged,
+    required TextEditingController sphController,
+    required String cylSign,
+    required ValueChanged<String?> onCylSignChanged,
+    required TextEditingController cylController,
+    required TextEditingController axisController,
+    required TextEditingController visionController,
+    required String addSign,
+    required ValueChanged<String?> onAddSignChanged,
+    required TextEditingController addController,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: AppSpacing.borderRadiusSm,
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: accentColor),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('SPH', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.secondaryText)),
+                    const SizedBox(height: 3),
+                    _buildPowerCell(sign: sphSign, onSignChanged: onSphSignChanged, controller: sphController),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('CYL', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.secondaryText)),
+                    const SizedBox(height: 3),
+                    _buildPowerCell(sign: cylSign, onSignChanged: onCylSignChanged, controller: cylController),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Axis (°)', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.secondaryText)),
+                    const SizedBox(height: 3),
+                    _buildAxisCell(controller: axisController),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Vision', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.secondaryText)),
+                    const SizedBox(height: 3),
+                    _buildVisionCell(controller: visionController),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('ADD', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.secondaryText)),
+                    const SizedBox(height: 3),
+                    _buildPowerCell(sign: addSign, onSignChanged: onAddSignChanged, controller: addController),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

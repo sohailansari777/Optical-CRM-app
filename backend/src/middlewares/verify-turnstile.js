@@ -42,11 +42,22 @@ export const verifyTurnstileToken = async (token, remoteIp = '') => {
     formBody.append('remoteip', remoteIp);
   }
 
-  const res = await fetch(verifyUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: formBody,
-  });
+  let res;
+  try {
+    res = await fetch(verifyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formBody,
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch (err) {
+    logger.error({ err: err.message }, 'Cloudflare Turnstile verification timed out or failed');
+    throw new AppError(
+      'Security verification timed out. Please try again.',
+      504,
+      'TURNSTILE_TIMEOUT'
+    );
+  }
 
   const outcome = await res.json().catch(() => ({ success: false }));
   if (!res.ok || !outcome.success) {

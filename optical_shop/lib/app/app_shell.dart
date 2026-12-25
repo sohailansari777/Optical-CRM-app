@@ -124,6 +124,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       case 'lenses':
         bottomNavIndex = 4;
         break;
+      case 'settings':
+        bottomNavIndex = 5;
+        break;
       default:
         bottomNavIndex = 0;
     }
@@ -151,12 +154,8 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: BottomNavigationBar(
                 currentIndex: bottomNavIndex,
                 onTap: (index) {
-                  if (index == 5) {
-                    _scaffoldKey.currentState?.openDrawer();
-                  } else {
-                    const keys = ['dashboard', 'customers', 'sales', 'frames', 'lenses'];
-                    setState(() => _activeKey = keys[index]);
-                  }
+                  const keys = ['dashboard', 'customers', 'sales', 'frames', 'lenses', 'settings'];
+                  setState(() => _activeKey = keys[index]);
                 },
                 backgroundColor: AppColors.surface,
                 selectedItemColor: AppColors.accent,
@@ -171,7 +170,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   BottomNavigationBarItem(icon: Icon(Icons.point_of_sale_rounded), label: 'POS'),
                   BottomNavigationBarItem(icon: Icon(Icons.remove_red_eye_rounded), label: 'Frames'),
                   BottomNavigationBarItem(icon: Icon(Icons.table_chart_rounded), label: 'Lenses'),
-                  BottomNavigationBarItem(icon: Icon(Icons.menu_rounded), label: 'More'),
+                  BottomNavigationBarItem(icon: Icon(Icons.settings_rounded), label: 'Settings'),
                 ],
               ),
             )

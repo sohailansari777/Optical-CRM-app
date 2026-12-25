@@ -471,8 +471,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
                     children: [
                       const Text(
                         '1. SHOP BRANDING & LOGO CONFIGURATION',
@@ -794,9 +797,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 children: [
                   Icon(Icons.info_outline_rounded, size: 15, color: AppColors.accent),
                   SizedBox(width: 6),
-                  Text(
-                    'RECOMMENDED UPLOAD SETTINGS',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.accent),
+                  Expanded(
+                    child: Text(
+                      'RECOMMENDED UPLOAD SETTINGS',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.accent),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),

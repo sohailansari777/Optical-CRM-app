@@ -136,16 +136,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: const [
-                Text(
-                  'REVENUE METRICS',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.mutedText, letterSpacing: 0.8),
+                Flexible(
+                  child: Text(
+                    'REVENUE METRICS',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.mutedText, letterSpacing: 0.8),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
+                SizedBox(width: 8),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.swipe_left_rounded, size: 14, color: AppColors.accent),
                     SizedBox(width: 4),
                     Text(
-                      'Swipe cards →',
+                      'Swipe →',
                       style: TextStyle(fontSize: 11, color: AppColors.accent, fontWeight: FontWeight.w500),
                     ),
                   ],

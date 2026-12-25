@@ -28,7 +28,7 @@ class TopHeader extends ConsumerWidget {
 
     return Container(
       height: 64,
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? AppSpacing.md : AppSpacing.xxl),
+      padding: EdgeInsets.symmetric(horizontal: isMobile ? AppSpacing.sm : AppSpacing.xxl),
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.border)),
@@ -39,43 +39,53 @@ class TopHeader extends ConsumerWidget {
           if (isMobile) ...[
             IconButton(
               icon: const Icon(Icons.menu_rounded, color: AppColors.primaryText),
+              visualDensity: VisualDensity.compact,
               onPressed: onOpenDrawer,
             ),
-            const SizedBox(width: AppSpacing.xs),
+            const SizedBox(width: 2),
             const ShopLogoView(width: 32, height: 26, fit: BoxFit.contain),
-            const SizedBox(width: AppSpacing.sm),
-          ],
-
-          // Search Box Trigger
-          Expanded(
-            child: InkWell(
-              onTap: () {
+            const Spacer(),
+            IconButton(
+              icon: const Icon(Icons.search_rounded, color: AppColors.secondaryText, size: 22),
+              tooltip: 'Search',
+              visualDensity: VisualDensity.compact,
+              onPressed: () {
                 showDialog(
                   context: context,
                   builder: (context) => const GlobalSearchModal(),
                 );
               },
-              borderRadius: AppSpacing.borderRadiusMd,
-              child: Container(
-                height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: AppColors.background,
-                  borderRadius: AppSpacing.borderRadiusMd,
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.search_rounded, color: AppColors.secondaryText, size: 18),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        isMobile ? 'Search database...' : 'Search customer name, phone, invoice, frame SKU, or lens...',
-                        style: const TextStyle(color: AppColors.secondaryText, fontSize: 13),
-                        overflow: TextOverflow.ellipsis,
+            ),
+          ] else ...[
+            // Desktop Search Box Trigger
+            Expanded(
+              child: InkWell(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => const GlobalSearchModal(),
+                  );
+                },
+                borderRadius: AppSpacing.borderRadiusMd,
+                child: Container(
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: AppSpacing.borderRadiusMd,
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.search_rounded, color: AppColors.secondaryText, size: 18),
+                      const SizedBox(width: AppSpacing.sm),
+                      const Expanded(
+                        child: Text(
+                          'Search customer name, phone, invoice, frame SKU, or lens...',
+                          style: TextStyle(color: AppColors.secondaryText, fontSize: 13),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    if (!isMobile)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
@@ -88,12 +98,13 @@ class TopHeader extends ConsumerWidget {
                           style: TextStyle(fontSize: 10, color: AppColors.secondaryText),
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.md),
+          ],
 
           // Authenticated Role Badge (Owner / Manager / Staff)
           if (!isMobile) ...[
